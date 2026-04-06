@@ -168,16 +168,36 @@ Given the binary medical classification context, **recall for the positive class
 
 ## Results
 
-> *Results will be updated once experiments are complete.*
+### Best Hyperparameters (via GridSearchCV, scoring = recall)
+
+| Parameter | Decision Tree | Random Forest |
+|---|---|---|
+| `criterion` | `gini` | `gini` |
+| `max_depth` | `5` | `10` |
+| `min_samples_split` | `10` | `2` |
+| `min_samples_leaf` | `1` | `1` |
+| `max_features` | — | `log2` |
+| `n_estimators` | — | `50` |
+
+### Performance on Test Set (80/20 stratified split)
 
 | Metric | Decision Tree | Random Forest |
 |---|---|---|
-| Accuracy | — | — |
-| Precision (positive) | — | — |
-| Recall (positive) | — | — |
-| F1-score (positive) | — | — |
-| ROC-AUC | — | — |
-| CV Accuracy (5-fold) | — | — |
+| Accuracy | 98% | 98% |
+| Precision (positive) | 0.98 | 0.99 |
+| Recall (positive) | 0.99 | 0.99 |
+| F1-score (positive) | 0.98 | 0.99 |
+| ROC-AUC | 0.981 | 0.992 |
+| CV Recall (5-fold) | 0.9938 ± 0.0031 | 0.9831 ± 0.0123 |
+
+### Confusion Matrices
+
+| | Decision Tree | Random Forest |
+|---|---|---|
+| True Negatives | 99 | 100 |
+| False Positives | 3 | 2 |
+| False Negatives | 2 | 2 |
+| True Positives | 160 | 160 |
 
 ---
 
@@ -208,7 +228,7 @@ jupyter
 ### Dataset Setup
 
 1. Download the dataset from [Kaggle](https://www.kaggle.com/datasets/bharath011/heart-disease-classification-dataset)
-2. Place `heart.csv` (or equivalent filename) inside the `data/` folder
+2. Place `Heart Attack.csv` inside the `data/` folder
 
 ---
 
@@ -235,12 +255,15 @@ jupyter notebook
 
 ## Key Findings
 
-> *Will be populated after completing the experiments.*
+- **`troponin` is the dominant predictor** — accounting for ~61–62% of feature importance in both models. This aligns with its established clinical role as the gold-standard biomarker for acute myocardial infarction. `kcm` (CK-MB) is a distant but meaningful second at ~29–36%.
 
-Preliminary expectations based on dataset characteristics:
-- **Troponin** and **CK-MB** are likely to emerge as the most discriminating features, given their established clinical role as cardiac biomarkers.
-- **Random Forest** is expected to outperform the single Decision Tree on most metrics due to variance reduction via bagging.
-- The Decision Tree's visualization will likely reveal clinically meaningful splits (e.g., `troponin > threshold → positive`).
+- **The remaining 6 features (age, gender, blood pressure, glucose, pulse) contribute almost nothing** — combined importance under 5% in the Decision Tree and ~8% in Random Forest. This suggests the dataset's classification signal is almost entirely carried by the two cardiac biomarkers.
+
+- **Both models achieve 98% accuracy** with nearly identical confusion matrices — only 4–5 misclassifications each out of 264 test samples. The Random Forest edges ahead slightly (AUC 0.992 vs 0.981).
+
+- **The Decision Tree outperforms Random Forest on CV recall** (0.9938 ± 0.0031 vs 0.9831 ± 0.0123) and is also more consistent across folds (lower standard deviation). This is a notable result — the simpler model generalizes better on the metric that matters most clinically.
+
+- **Scores this high warrant a note of caution**: `troponin` and CK-MB are definitive diagnostic markers in real clinical settings, so near-perfect classification is clinically plausible — but this dataset should not be treated as a substitute for a validated diagnostic pipeline.
 
 ---
 
@@ -256,5 +279,6 @@ Preliminary expectations based on dataset characteristics:
 ---
 
 ## Author
+
 **Santiago** · Systems Engineering Student @ Universidad Metropolitana, Caracas  
 GitHub: [@Santdav](https://github.com/Santdav)

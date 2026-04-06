@@ -5,7 +5,7 @@ from sklearn.tree import DecisionTreeClassifier
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import GridSearchCV
 
-from preprocess import get_data
+from src.preprocess import get_data
 
 
 # ── Constants ─────────────────────────────────────────────────────────────────
